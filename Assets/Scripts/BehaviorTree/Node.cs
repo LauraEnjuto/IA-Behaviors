@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,87 +5,106 @@ namespace BehaviorTrees
 {
     public enum NodeState
     {
-        RUNNING,
-        SUCCESS,
-        FAILURE
+        Running,
+        Success,
+        Failure
     }
 
-    public class Node 
+    /// <summary>
+    /// Base of every node in the tree.
+    /// Nodes can share data through SetData and GetData.
+    /// </summary>
+    public abstract class Node
     {
-        public NodeState state;
+        #region Private Fields
 
-        public Node parent;
-        public List<Node> children = new List<Node>();
+        protected readonly List<Node> children = new List<Node>();
 
-        private Dictionary<string, object> _dataContext = new Dictionary<string, object>();
+        private readonly Dictionary<string, object> sharedData = new Dictionary<string, object>();
+        private Node parent;
 
-        public Node()
+        #endregion
+
+        #region Properties
+
+        public NodeState LastState { get; private set; }
+        public int LastEvaluatedFrame { get; private set; } = -1;
+
+        #endregion
+
+        #region Public API
+
+        protected Node(params Node[] childNodes)
         {
-            parent = null;
-
-        }
-
-        public Node(List<Node> myChildren)
-        {
-            foreach (Node child in myChildren)
+            foreach (Node child in childNodes)
             {
                 child.parent = this;
-                Attach(child);
+                children.Add(child);
             }
-                
         }
 
-        //We make sure we properly link the pattern field when we create our tree
-        private void Attach(Node node)
+        /// <summary>
+        /// Runs the node for one frame, remembers the result and returns it.
+        /// </summary>
+        public NodeState Evaluate()
         {
-            node.parent = this;
-            children.Add(node);
+            LastState = Run();
+            LastEvaluatedFrame = Time.frameCount;
+            return LastState;
         }
 
-        //We prepare the prototype of the evaluate function, it must be virtual so any node class can implement its own
-        public virtual NodeState Evaluate() => NodeState.FAILURE;
+        /// <summary>
+        /// Adds this node and its descendants to a list, from top to bottom and left to right.
+        /// </summary>
+        public void AddBranchTo(List<Node> nodes)
+        {
+            nodes.Add(this);
+            foreach (Node child in children) child.AddBranchTo(nodes);
+        }
 
+        /// <summary>
+        /// Forgets any progress. Called when a more important branch takes over.
+        /// </summary>
+        public virtual void Reset()
+        {
+            foreach (Node child in children) child.Reset();
+        }
+
+        /// <summary>
+        /// Stores a value that this node and its descendants can read.
+        /// </summary>
         public void SetData(string key, object value)
         {
-            _dataContext[key] = value;
+            sharedData[key] = value;
         }
 
+        /// <summary>
+        /// Finds a value in this node or its ancestors. Null when missing.
+        /// </summary>
         public object GetData(string key)
         {
-            object value = null;
-
-            if(_dataContext.TryGetValue(key, out value))
-            {
-                return value;
-            }
-
-            Node node = parent;
-            while (node != null)
-            {
-                value = node.GetData(key);
-                if (value != null)
-                    return value;
-                node = node.parent;              
-            }
-            return null;
+            if (sharedData.TryGetValue(key, out object value)) return value;
+            return parent?.GetData(key);
         }
 
+        /// <summary>
+        /// Removes a value from this node or its closest ancestor that has it.
+        /// </summary>
         public bool ClearData(string key)
         {
-            if (_dataContext.ContainsKey(key))
-            {
-                return true;
-            }
-
-            Node node = parent;
-            while (node != null)
-            {
-                bool cleared = node.ClearData(key);
-                if (cleared)
-                    return true;
-                node = node.parent;
-            }
-            return false;
+            if (sharedData.Remove(key)) return true;
+            return parent != null && parent.ClearData(key);
         }
+
+        #endregion
+
+        #region Private Methods
+
+        /// <summary>
+        /// What the node does. Each kind of node writes its own.
+        /// </summary>
+        protected abstract NodeState Run();
+
+        #endregion
     }
 }

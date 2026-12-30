@@ -1,42 +1,25 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
 namespace BehaviorTrees
 {
+    /// <summary>
+    /// Runs all its children every frame, and fails as soon as one fails.
+    /// Good for "check something, then act".
+    /// </summary>
     public class Sequence : Node
     {
-        public Sequence() : base() { }
-        public Sequence(List<Node> children) : base(children) { }
+        public Sequence(params Node[] childNodes) : base(childNodes) { }
 
-        public override NodeState Evaluate()
+        protected override NodeState Run()
         {
-            bool anyChildIsRunning = false;
+            bool isAnyChildRunning = false;
 
-            foreach (Node node in children)
+            foreach (Node child in children)
             {
-                switch (node.Evaluate())
-                {
-                    case NodeState.FAILURE:
-                        state = NodeState.FAILURE;
-                        return state;
-
-                    case NodeState.SUCCESS:
-                        continue;
-
-                    case NodeState.RUNNING:
-                        anyChildIsRunning = true;
-                        continue;
-
-                    default:
-                        state = NodeState.SUCCESS;
-                        return state;
-                }
+                NodeState childState = child.Evaluate();
+                if (childState == NodeState.Failure) return NodeState.Failure;
+                if (childState == NodeState.Running) isAnyChildRunning = true;
             }
 
-            state = anyChildIsRunning ? NodeState.RUNNING : NodeState.SUCCESS;
-            return state;
+            return isAnyChildRunning ? NodeState.Running : NodeState.Success;
         }
     }
 }
-

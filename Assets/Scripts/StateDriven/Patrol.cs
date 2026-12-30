@@ -1,24 +1,16 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
+/// <summary>
+/// Walks to the current waypoint, then waits there.
+/// </summary>
 public class Patrol : BirdState
 {
-    private float _distanceToWait = 0.05f;
-    private PatrolStateDriven newAgent;
-
     public override void Execute(PatrolStateDriven agent)
     {
-        agent.transform.LookAt(agent.CurrentPatrolIndex());
-        agent.transform.Translate(Vector3.forward * agent.speed * Time.deltaTime);
+        if (agent.Body.CanSeePlayer())
+        {
+            agent.ChangeState(new Looking());
+            return;
+        }
 
-        if (Vector3.Distance(agent.transform.position, agent.target.transform.position) < agent.lookDistance)
-        {
-            agent.state = new Looking();
-        }
-        if (Vector3.Distance(agent.transform.position, agent.CurrentPatrolIndex()) < _distanceToWait)
-        {
-            agent.state = new Wait();
-        }
+        if (agent.Body.MoveToWaypoint()) agent.ChangeState(new Wait());
     }
 }

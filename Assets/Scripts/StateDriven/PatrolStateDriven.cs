@@ -1,71 +1,43 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Brain 2: a state machine where every state is its own class.
+/// New states are added without touching this script.
+/// </summary>
+[RequireComponent(typeof(BirdBody))]
 public class PatrolStateDriven : MonoBehaviour
 {
-    public BirdState state; // Estado actual
-    public float speed; // Velocidad de movimiento
-    public GameObject target; // Personaje a mirar
-    public float lookDistance; // Distancia a la que deja de patrullar para mirar al target
-    public float timeBetweenPoints; // Tiempo que espera al llegar a un punto de patrulla antes de pasar al siguiente
-    public List<Vector3> patrolPoints; // Puntos de la ruta de patrulla    
+    #region Properties
 
-    private int _currentPatrolIndex; // Punto de patrulla actual al que se dirige
-    private float _timer; // Temporizador para la espera
-    public bool isWaiting = false;
+    public BirdBody Body { get; private set; }
+    public BirdState CurrentState { get; private set; }
 
-    void Start()
+    #endregion
+
+    #region Unity Lifecycle
+
+    private void Awake()
     {
-        if (target == null) // En caso de que no hayamos arastrado un target lo buscamos por tag 
-            target = GameObject.FindGameObjectWithTag("Player");
-        _currentPatrolIndex = 0; // Especificamos que el primer punto de la patrulla
-        transform.LookAt(patrolPoints[_currentPatrolIndex]); // Mirar al punto de patrulla actual
-        state = new Looking();
+        Body = GetComponent<BirdBody>();
+        CurrentState = new Patrol();
     }
 
-    void Update()
+    private void Update()
     {
-        state.Execute(this);
-    }
-    
-    public void UpdatePatrolIndex() // Actualizar el punto de patrulla actual obteniendo el siguiente de la lista, si es el último volvemos al primero
-    {
-        if (_currentPatrolIndex < patrolPoints.Count - 1)
-            _currentPatrolIndex++;
-        else
-            _currentPatrolIndex = 0;
-
+        CurrentState.Execute(this);
     }
 
-    [ContextMenu("AddPatrolPoint")] // Añade a través del inspector un nuevo punto de patrulla
-    public void AddPatrolPoint()
+    #endregion
+
+    #region Public API
+
+    /// <summary>
+    /// Replaces the current state. The new one runs from the next frame.
+    /// </summary>
+    public void ChangeState(BirdState newState)
     {
-        patrolPoints.Add(transform.position);
+        CurrentState = newState;
     }
 
-    public Vector3 CurrentPatrolIndex()
-    {
-        return patrolPoints[_currentPatrolIndex];
-    }
-
-    IEnumerator TimeToWait()
-    {
-        isWaiting = true;
-        yield return new WaitForSeconds(1);
-        isWaiting = false;
-        transform.LookAt(patrolPoints[_currentPatrolIndex]);
-        state = new Patrol();
-    }
-
-    public void StopWaiting()
-    {
-        StopCoroutine(nameof(TimeToWait));
-        isWaiting = false;
-    }
-
-    public void StartWaiting()
-    {
-        StartCoroutine(nameof(TimeToWait));
-    }
+    #endregion
 }

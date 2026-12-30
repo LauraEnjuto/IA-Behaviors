@@ -1,30 +1,19 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
 using BehaviorTrees;
 
+/// <summary>
+/// Condition: succeeds while the player is close enough to be seen.
+/// </summary>
 public class CheckEnemyInRange : Node
 {
-    private Transform _transform;
-    
-    public CheckEnemyInRange(Transform transform)
+    private readonly BirdBody body;
+
+    public CheckEnemyInRange(BirdBody body)
     {
-        _transform = transform;
+        this.body = body;
     }
 
-    public override NodeState Evaluate()
+    protected override NodeState Run()
     {
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-
-        if (Vector3.Distance(_transform.position, player.transform.position) <= BirdBT.lookDistance)
-        {
-            state = NodeState.SUCCESS;
-            return state;
-        }
-
-        state = NodeState.FAILURE;
-        return state;
+        return body.CanSeePlayer() ? NodeState.Success : NodeState.Failure;
     }
 }
-

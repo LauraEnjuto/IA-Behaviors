@@ -1,30 +1,23 @@
-using System.Collections.Generic;
 using BehaviorTrees;
+using UnityEngine;
 
-public class BirdBT : Tree
+/// <summary>
+/// Brain 3: a Behavior Tree. It asks the same question every frame:
+/// is there a player to look at? If not, it patrols.
+/// </summary>
+[RequireComponent(typeof(BirdBody))]
+public class BirdBT : BehaviorTree
 {
-    public static float speed = 5f;
-    public static float lookDistance = 5f;
-    public static float waitTime = 0.5f;
-
-    public UnityEngine.Transform[] waypoints;
-
     protected override Node SetupTree()
     {
-        Node root = new Selector(new List<Node>
-        {
-            new Sequence (new List<Node>{
-                new CheckEnemyInRange(transform),
-                new TaskLook(transform),
-            }),
+        BirdBody body = GetComponent<BirdBody>();
 
-            new Sequence (new List<Node>
-            {
-                new TaskPatrol(transform, waypoints),
-            }),
-            
-        });
-
-        return root;
+        return new Selector(
+            new Sequence(
+                new CheckEnemyInRange(body),
+                new TaskLook(body)),
+            new SequenceLeftRight(
+                new TaskPatrol(body),
+                new TaskWait(body)));
     }
 }

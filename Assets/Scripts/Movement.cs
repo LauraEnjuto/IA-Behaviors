@@ -1,18 +1,70 @@
-﻿using UnityEngine;
-using System.Collections;
+using UnityEngine;
 
+/// <summary>
+/// Moves the player with the arrow keys or WASD.
+/// Up and down walk, left and right turn.
+/// </summary>
 public class Movement : MonoBehaviour
 {
-    public float moveSpeed;
-    public float rotationSpeed;
+    #region Inspector
 
-    void Update()
+    [Header("Movement")]
+    [Tooltip("Walking speed in meters per second.")]
+    [SerializeField, Min(0f)] private float moveSpeed = 3f;
+
+    [Tooltip("Turn speed in degrees per second.")]
+    [SerializeField, Min(0f)] private float rotationSpeed = 150f;
+
+    [Tooltip("Area the player can walk in, in meters from the scene center.")]
+    [SerializeField] private Vector2 walkAreaHalfSizeMeters = new Vector2(10.5f, 4.6f);
+
+    [Header("References")]
+    [Tooltip("Animator of the player model.")]
+    [SerializeField] private Animator animator;
+
+    #endregion
+
+    #region Private Fields
+
+    private const string IdleAnimation = "idle";
+    private const string WalkAnimation = "walk";
+    private const float AnimationBlendSeconds = 0.15f;
+
+    private bool isWalking;
+
+    #endregion
+
+    #region Unity Lifecycle
+
+    private void Update()
     {
-        float h = Input.GetAxis("Horizontal");
-        float v = Input.GetAxis("Vertical");
+        float turnInput = Input.GetAxis("Horizontal");
+        float walkInput = Input.GetAxis("Vertical");
 
-        transform.Translate(Vector3.forward * v * moveSpeed * Time.deltaTime);
-        transform.Rotate(Vector3.up * h * rotationSpeed * Time.deltaTime);
+        transform.Rotate(Vector3.up, turnInput * rotationSpeed * Time.deltaTime);
+        transform.Translate(Vector3.forward * (walkInput * moveSpeed * Time.deltaTime));
+        KeepInsideWalkArea();
+        UpdateAnimation(!Mathf.Approximately(walkInput, 0f));
     }
-}
 
+    #endregion
+
+    #region Private Methods
+
+    private void KeepInsideWalkArea()
+    {
+        Vector3 position = transform.position;
+        position.x = Mathf.Clamp(position.x, -walkAreaHalfSizeMeters.x, walkAreaHalfSizeMeters.x);
+        position.z = Mathf.Clamp(position.z, -walkAreaHalfSizeMeters.y, walkAreaHalfSizeMeters.y);
+        transform.position = position;
+    }
+
+    private void UpdateAnimation(bool shouldWalk)
+    {
+        if (isWalking == shouldWalk) return;
+        isWalking = shouldWalk;
+        animator.CrossFadeInFixedTime(isWalking ? WalkAnimation : IdleAnimation, AnimationBlendSeconds);
+    }
+
+    #endregion
+}

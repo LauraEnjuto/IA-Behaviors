@@ -1,24 +1,22 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Looks around for a moment, then goes back to patrol.
+/// </summary>
 public class Wait : BirdState
-{    
-    private PatrolStateDriven newAgent;
-    
+{
+    private float waitedSeconds;
+
     public override void Execute(PatrolStateDriven agent)
     {
-        newAgent = agent;
-        if (!agent.isWaiting)
+        if (agent.Body.CanSeePlayer())
         {
-            agent.UpdatePatrolIndex();
-            agent.StartWaiting();
+            agent.ChangeState(new Looking());
+            return;
         }
-        if (Vector3.Distance(agent.transform.position, agent.target.transform.position) < agent.lookDistance)
-        {
-            agent.StopWaiting();
-            agent.state = new Looking();
-        }
-    }
 
+        agent.Body.LookAround();
+        waitedSeconds += Time.deltaTime;
+        if (waitedSeconds >= agent.Body.WaitSeconds) agent.ChangeState(new Patrol());
+    }
 }

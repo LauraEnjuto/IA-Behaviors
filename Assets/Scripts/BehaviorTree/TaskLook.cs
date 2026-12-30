@@ -1,31 +1,21 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
 using BehaviorTrees;
 
+/// <summary>
+/// Action: watches the player. It never ends by itself,
+/// the range check before it decides when to stop.
+/// </summary>
 public class TaskLook : Node
 {
-    private Transform _transform;
+    private readonly BirdBody body;
 
-    public TaskLook(Transform transform)
+    public TaskLook(BirdBody body)
     {
-        _transform = transform;
+        this.body = body;
     }
 
-    public override NodeState Evaluate()
+    protected override NodeState Run()
     {
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        _transform.LookAt(player.transform);
-
-        if (Vector3.Distance(_transform.position, player.transform.position) > BirdBT.lookDistance)
-        {            
-            state = NodeState.FAILURE;
-            return state;
-        }
-
-        state = NodeState.RUNNING;
-        return state;
-
+        body.LookAtPlayer();
+        return NodeState.Running;
     }
 }

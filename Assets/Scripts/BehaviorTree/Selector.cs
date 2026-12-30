@@ -1,37 +1,29 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
 namespace BehaviorTrees
 {
+    /// <summary>
+    /// Tries its children in order of priority and stops at the first that works.
+    /// </summary>
     public class Selector : Node
     {
-        public Selector() : base() { }
-        public Selector(List<Node> children) : base(children) { }
+        public Selector(params Node[] childNodes) : base(childNodes) { }
 
-        public override NodeState Evaluate()
+        protected override NodeState Run()
         {
-            foreach (Node node in children)
+            for (int i = 0; i < children.Count; i++)
             {
-                switch (node.Evaluate())
-                {
-                    case NodeState.FAILURE:
-                        continue;
+                NodeState childState = children[i].Evaluate();
+                if (childState == NodeState.Failure) continue;
 
-                    case NodeState.SUCCESS:
-                        state = NodeState.SUCCESS;
-                        return state;
-
-                    case NodeState.RUNNING:
-                        state = NodeState.RUNNING;
-                        return state;
-
-                    default:
-                        continue;
-                }
+                ResetChildrenAfter(i);
+                return childState;
             }
-            state = NodeState.FAILURE;
-            return state;
-        } 
+
+            return NodeState.Failure;
+        }
+
+        private void ResetChildrenAfter(int activeIndex)
+        {
+            for (int i = activeIndex + 1; i < children.Count; i++) children[i].Reset();
+        }
     }
 }

@@ -1,50 +1,33 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
 namespace BehaviorTrees
 {
-    public class SequenceLeftRight : Node   //Nodo secuencia ejecución paralela;
+    /// <summary>
+    /// Runs one child at a time, from left to right, and remembers which one is next.
+    /// Good for steps that take time, like "walk, then wait".
+    /// </summary>
+    public class SequenceLeftRight : Node
     {
-        private int _index;
-        public SequenceLeftRight() : base()
+        private int currentChildIndex;
+
+        public SequenceLeftRight(params Node[] childNodes) : base(childNodes) { }
+
+        protected override NodeState Run()
         {
-            _index = -1; // El nodo no tiene hijos
-        }
-        public SequenceLeftRight(List<Node> children) : base(children)
-        {
-            if (children != null)
-                _index = 0;
-            else
-                _index = -1;
+            if (children.Count == 0) return NodeState.Success;
+
+            NodeState childState = children[currentChildIndex].Evaluate();
+            if (childState != NodeState.Success) return childState;
+
+            currentChildIndex++;
+            if (currentChildIndex < children.Count) return NodeState.Running;
+
+            Reset();
+            return NodeState.Success;
         }
 
-        public override NodeState Evaluate()
+        public override void Reset()
         {
-            switch (children[_index].Evaluate())
-            {
-                case NodeState.FAILURE:
-                    state = NodeState.FAILURE;
-                    return state;
-                case NodeState.RUNNING:
-                    state = NodeState.RUNNING;
-                    return state;
-                case NodeState.SUCCESS:
-                    _index = (_index + 1);
-                    if (_index != children.Count)
-                    {
-                        state = NodeState.RUNNING;
-                        return state;
-                    }
-                    else
-                    {
-                        state = NodeState.SUCCESS;
-                        _index = 0;
-                        return state;
-                    }
-            }
-            state = NodeState.SUCCESS;
-            return state;
+            base.Reset();
+            currentChildIndex = 0;
         }
     }
 }

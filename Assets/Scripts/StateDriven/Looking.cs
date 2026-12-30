@@ -1,16 +1,16 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
+/// <summary>
+/// Watches the player until it leaves, then goes back to patrol.
+/// </summary>
 public class Looking : BirdState
 {
     public override void Execute(PatrolStateDriven agent)
     {
-       agent.transform.LookAt(agent.target.transform);
-
-        if (Vector3.Distance(agent.transform.position, agent.target.transform.position) > agent.lookDistance)
+        if (!agent.Body.CanSeePlayer())
         {
-            agent.state = new Patrol();
+            agent.ChangeState(new Patrol());
+            return;
         }
+
+        agent.Body.LookAtPlayer();
     }
 }

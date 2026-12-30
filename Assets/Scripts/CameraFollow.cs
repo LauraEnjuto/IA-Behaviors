@@ -1,20 +1,34 @@
-﻿using UnityEngine;
-using System.Collections;
+using UnityEngine;
 
+/// <summary>
+/// Follows a target, keeping the distance it had when the scene started.
+/// </summary>
 public class CameraFollow : MonoBehaviour
 {
-    public Transform target;            
+    #region Inspector
 
-    private Vector3 offset;                    
+    [Tooltip("Object the camera follows.")]
+    [SerializeField] private Transform target;
 
-    void Start ()
+    #endregion
+
+    #region Private Fields
+
+    private Vector3 offsetFromTarget;
+
+    #endregion
+
+    #region Unity Lifecycle
+
+    private void Start()
     {
-        offset = transform.position - target.position;
+        offsetFromTarget = transform.position - target.position;
     }
 
-    void Update ()
+    private void LateUpdate()
     {
-        if(target != null)
-            transform.position = target.position + offset;
+        transform.position = target.position + offsetFromTarget;
     }
+
+    #endregion
 }
