@@ -24,13 +24,13 @@
   <div id="hint"></div>
   <a id="repo" href="https://github.com/LauraEnjuto/IA-Behaviors">GitHub</a>
 
-  <script src="Build/178f30826ab617a59f8e1c788235b221.loader.js"></script>
+  <script src="Build/13a82ad73eb4fba94e2033b813f784c9.loader.js"></script>
   <script>
     const isSpanish = navigator.language.toLowerCase().startsWith("es");
     const isTouch = matchMedia("(pointer: coarse)").matches;
     const text = isSpanish
-      ? { loading: "Despertando a los pájaros…", error: "No se ha podido cargar la demo en este navegador.", mouse: "Flechas o WASD para moverte · E o clic en un letrero para leerlo", touch: "Toca un letrero para leerlo · Mejor en horizontal" }
-      : { loading: "Waking up the birds…", error: "The demo could not load in this browser.", mouse: "Arrows or WASD to move · E or click on a sign to read it", touch: "Tap a sign to read it · Best in landscape" };
+      ? { loading: "Despertando a los pájaros…", error: "No se ha podido cargar la demo en este navegador.", mouse: "Haz clic donde quieras ir · Haz clic en un letrero para leerlo", touch: "Toca donde quieras ir o un letrero para leerlo · Mejor en horizontal" }
+      : { loading: "Waking up the birds…", error: "The demo could not load in this browser.", mouse: "Click where you want to go · Click on a sign to read it", touch: "Tap where you want to go or a sign to read it · Best in landscape" };
 
     document.documentElement.lang = isSpanish ? "es" : "en";
     const canvas = document.getElementById("unity-canvas");
@@ -41,9 +41,9 @@
     hint.textContent = isTouch ? text.touch : text.mouse;
 
     createUnityInstance(canvas, {
-      dataUrl: "Build/8df28451d1c096c710621e6bbf49c4a1.data.unityweb",
-      frameworkUrl: "Build/3b60006d48fbbd5f0610388e0027a2c6.framework.js.unityweb",
-      codeUrl: "Build/456eee675312a795f85b327abf9028f1.wasm.unityweb",
+      dataUrl: "Build/64a940d6eaea11678e51facc17b26bea.data.unityweb",
+      frameworkUrl: "Build/a5a932b60437734f582bf7186827b276.framework.js.unityweb",
+      codeUrl: "Build/483e9a4e06612713b199a5f3e87be653.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "DefaultCompany",
       productName: "Pájaro Espía",
