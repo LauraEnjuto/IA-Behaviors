@@ -40,7 +40,27 @@
     status.textContent = text.loading;
     hint.textContent = isTouch ? text.touch : text.mouse;
 
-    createUnityInstance(canvas, {
+    // An old copy of this page can ask for files that no longer exist, so the first failure loads the page again.
+    let hasFailed = false;
+    function handleLoadError(error) {
+      console.error(error);
+      if (hasFailed) return;
+      hasFailed = true;
+      if (!sessionStorage.getItem("retried")) {
+        sessionStorage.setItem("retried", "yes");
+        location.replace(`${location.pathname}?v=${Date.now()}`);
+        return;
+      }
+      document.getElementById("track").remove();
+      status.textContent = text.error;
+    }
+
+    window.addEventListener("unhandledrejection", event => {
+      if (!canvas.classList.contains("ready")) handleLoadError(event.reason);
+    });
+
+    if (typeof createUnityInstance === "undefined") handleLoadError("The loader is missing.");
+    else createUnityInstance(canvas, {
       dataUrl: "Build/{{{ DATA_FILENAME }}}",
       frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
       codeUrl: "Build/{{{ CODE_FILENAME }}}",
@@ -49,9 +69,15 @@
       productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
       productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
       devicePixelRatio: Math.min(window.devicePixelRatio, isTouch ? 1.5 : 2),
+      showBanner: (message, type) => {
+        const isLoading = !canvas.classList.contains("ready");
+        if (type === "error" && isLoading) handleLoadError(message);
+        else console.warn(message);
+      },
     }, progress => {
       document.getElementById("bar").style.width = `${progress * 100}%`;
     }).then(() => {
+      sessionStorage.removeItem("retried");
       loading.style.opacity = 0;
       canvas.classList.add("ready");
       hint.classList.add("visible");
@@ -59,11 +85,7 @@
       const hideHint = () => hint.classList.remove("visible");
       canvas.addEventListener("pointerdown", hideHint, { once: true });
       window.addEventListener("keydown", () => setTimeout(hideHint, 2500), { once: true, capture: true });
-    }).catch(error => {
-      console.error(error);
-      document.getElementById("track").remove();
-      status.textContent = text.error;
-    });
+    }).catch(handleLoadError);
   </script>
 </body>
 </html>
