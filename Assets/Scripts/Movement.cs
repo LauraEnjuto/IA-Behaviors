@@ -2,8 +2,9 @@ using UnityEngine;
 
 /// <summary>
 /// Moves the player with the arrow keys or WASD.
-/// Up and down walk, left and right turn.
+/// Up and down walk, left and right turn. Solid objects stop the player.
 /// </summary>
+[RequireComponent(typeof(CharacterController))]
 public class Movement : MonoBehaviour
 {
     #region Inspector
@@ -30,11 +31,17 @@ public class Movement : MonoBehaviour
     private const string WalkAnimation = "walk";
     private const float AnimationBlendSeconds = 0.15f;
 
+    private CharacterController controller;
     private bool isWalking;
 
     #endregion
 
     #region Unity Lifecycle
+
+    private void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+    }
 
     private void Update()
     {
@@ -42,8 +49,7 @@ public class Movement : MonoBehaviour
         float walkInput = Input.GetAxis("Vertical");
 
         transform.Rotate(Vector3.up, turnInput * rotationSpeed * Time.deltaTime);
-        transform.Translate(Vector3.forward * (walkInput * moveSpeed * Time.deltaTime));
-        KeepInsideWalkArea();
+        Walk(walkInput * moveSpeed * Time.deltaTime);
         UpdateAnimation(!Mathf.Approximately(walkInput, 0f));
     }
 
@@ -51,12 +57,13 @@ public class Movement : MonoBehaviour
 
     #region Private Methods
 
-    private void KeepInsideWalkArea()
+    private void Walk(float distanceMeters)
     {
-        Vector3 position = transform.position;
-        position.x = Mathf.Clamp(position.x, -walkAreaHalfSizeMeters.x, walkAreaHalfSizeMeters.x);
-        position.z = Mathf.Clamp(position.z, -walkAreaHalfSizeMeters.y, walkAreaHalfSizeMeters.y);
-        transform.position = position;
+        Vector3 destination = transform.position + transform.forward * distanceMeters;
+        destination.x = Mathf.Clamp(destination.x, -walkAreaHalfSizeMeters.x, walkAreaHalfSizeMeters.x);
+        destination.y = 0f;
+        destination.z = Mathf.Clamp(destination.z, -walkAreaHalfSizeMeters.y, walkAreaHalfSizeMeters.y);
+        controller.Move(destination - transform.position);
     }
 
     private void UpdateAnimation(bool shouldWalk)

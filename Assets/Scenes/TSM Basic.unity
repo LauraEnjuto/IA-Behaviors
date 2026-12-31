@@ -875,7 +875,8 @@ GameObject:
   - component: {fileID: 265595959}
   - component: {fileID: 265595961}
   - component: {fileID: 265595960}
-  m_Layer: 0
+  - component: {fileID: 265595964}
+  m_Layer: 2
   m_Name: Bird
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1043,6 +1044,29 @@ Transform:
   - {fileID: 1435258287}
   m_Father: {fileID: 58014142}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &265595964
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265595958}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.6
+  m_Height: 1.6
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.8, z: 0}
 --- !u!1 &269733044
 GameObject:
   m_ObjectHideFlags: 0
@@ -1070,7 +1094,7 @@ Transform:
   m_GameObject: {fileID: 269733044}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.6, y: 0, z: -3.3}
+  m_LocalPosition: {x: -2.2, y: 0, z: -3.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8109,6 +8133,7 @@ GameObject:
   - component: {fileID: 2060768493}
   - component: {fileID: 2060768495}
   - component: {fileID: 2060768494}
+  - component: {fileID: 2060768496}
   m_Layer: 0
   m_Name: Frame
   m_TagString: Untagged
@@ -8184,6 +8209,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2060768492}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &2060768496
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2060768492}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
+  m_Center: {x: 0, y: 0, z: 0.0000019073486}
 --- !u!1 &2068993522
 GameObject:
   m_ObjectHideFlags: 0
