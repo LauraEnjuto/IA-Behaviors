@@ -29,8 +29,8 @@
     const isSpanish = navigator.language.toLowerCase().startsWith("es");
     const isTouch = matchMedia("(pointer: coarse)").matches;
     const text = isSpanish
-      ? { loading: "Despertando a los pájaros…", error: "No se ha podido cargar la demo en este navegador.", mouse: "Flechas o WASD para moverte · E o clic en un letrero para leerlo", touch: "Toca un letrero para leerlo · Mejor en horizontal" }
-      : { loading: "Waking up the birds…", error: "The demo could not load in this browser.", mouse: "Arrows or WASD to move · E or click on a sign to read it", touch: "Tap a sign to read it · Best in landscape" };
+      ? { loading: "Despertando a los pájaros…", error: "No se ha podido cargar la demo en este navegador.", mouse: "Haz clic donde quieras ir · Haz clic en un letrero para leerlo", touch: "Toca donde quieras ir o un letrero para leerlo · Mejor en horizontal" }
+      : { loading: "Waking up the birds…", error: "The demo could not load in this browser.", mouse: "Click where you want to go · Click on a sign to read it", touch: "Tap where you want to go or a sign to read it · Best in landscape" };
 
     document.documentElement.lang = isSpanish ? "es" : "en";
     const canvas = document.getElementById("unity-canvas");

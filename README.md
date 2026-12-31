@@ -31,8 +31,8 @@ Tres pájaros que hacen **exactamente lo mismo**: patrullan, esperan en cada pun
 
 ## 🎮 Controles
 
-- **Flechas** o **WASD**: arriba y abajo para andar, izquierda y derecha para girar.
-- **E** cerca de un letrero, o **clic** en él: explica la técnica de ese pájaro.
+- **Clic** o toque en el suelo: la chica va hacia allí.
+- **Clic** o toque en un letrero: explica la técnica de ese pájaro.
 
 ## 🧩 Cómo está hecho
 

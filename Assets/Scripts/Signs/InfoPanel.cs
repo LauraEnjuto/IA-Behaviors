@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Card on the screen that shows the explanation of one sign at a time.
+/// Closes when the player walks somewhere else.
 /// </summary>
 public class InfoPanel : MonoBehaviour
 {
@@ -21,6 +22,9 @@ public class InfoPanel : MonoBehaviour
 
     [Tooltip("Explanation of the card.")]
     [SerializeField] private TMP_Text explanationText;
+
+    [Tooltip("The card closes when this player starts walking.")]
+    [SerializeField] private Movement player;
 
     [Tooltip("Plays the sounds of the card.")]
     [SerializeField] private AudioSource audioSource;
@@ -47,6 +51,16 @@ public class InfoPanel : MonoBehaviour
         card.SetActive(false);
     }
 
+    private void OnEnable()
+    {
+        player.OnDestinationChosen += Close;
+    }
+
+    private void OnDisable()
+    {
+        player.OnDestinationChosen -= Close;
+    }
+
     #endregion
 
     #region Public API
@@ -65,10 +79,12 @@ public class InfoPanel : MonoBehaviour
     }
 
     /// <summary>
-    /// Hides the card.
+    /// Hides the card if it is open.
     /// </summary>
     public void Close()
     {
+        if (OpenSign == null) return;
+
         OpenSign = null;
         card.SetActive(false);
         audioSource.PlayOneShot(closeSound);

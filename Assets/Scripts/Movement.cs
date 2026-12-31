@@ -1,27 +1,22 @@
+using System;
 using UnityEngine;
+using UnityEngine.AI;
 
 /// <summary>
-/// Moves the player with the arrow keys or WASD.
-/// Up and down walk, left and right turn. Solid objects stop the player.
+/// Walks the player to the point of the ground that was clicked or tapped,
+/// going around anything in the way.
 /// </summary>
-[RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(NavMeshAgent))]
 public class Movement : MonoBehaviour
 {
     #region Inspector
 
-    [Header("Movement")]
-    [Tooltip("Walking speed in meters per second.")]
-    [SerializeField, Min(0f)] private float moveSpeed = 3f;
-
-    [Tooltip("Turn speed in degrees per second.")]
-    [SerializeField, Min(0f)] private float rotationSpeed = 150f;
-
-    [Tooltip("Area the player can walk in, in meters from the scene center.")]
-    [SerializeField] private Vector2 walkAreaHalfSizeMeters = new Vector2(10.5f, 4.6f);
-
     [Header("References")]
     [Tooltip("Animator of the player model.")]
     [SerializeField] private Animator animator;
+
+    [Tooltip("Ring shown on the ground where the player is going.")]
+    [SerializeField] private DestinationMarker marker;
 
     #endregion
 
@@ -30,9 +25,21 @@ public class Movement : MonoBehaviour
     private const string IdleAnimation = "idle";
     private const string WalkAnimation = "walk";
     private const float AnimationBlendSeconds = 0.15f;
+    private const float MaxSnapDistanceMeters = 30f;
+    private const float ProgressDistanceMeters = 0.15f;
+    private const float GiveUpSeconds = 0.5f;
 
-    private CharacterController controller;
+    private NavMeshAgent agent;
+    private Camera viewCamera;
     private bool isWalking;
+    private Vector3 lastProgressPosition;
+    private float secondsWithoutProgress;
+
+    #endregion
+
+    #region Events
+
+    public event Action OnDestinationChosen;
 
     #endregion
 
@@ -40,33 +47,79 @@ public class Movement : MonoBehaviour
 
     private void Awake()
     {
-        controller = GetComponent<CharacterController>();
+        agent = GetComponent<NavMeshAgent>();
+    }
+
+    private void Start()
+    {
+        viewCamera = Camera.main;
     }
 
     private void Update()
     {
-        float turnInput = Input.GetAxis("Horizontal");
-        float walkInput = Input.GetAxis("Vertical");
+        if (Input.GetMouseButtonDown(0) && TryGetClickedGround(out Vector3 point)) WalkTo(point);
 
-        transform.Rotate(Vector3.up, turnInput * rotationSpeed * Time.deltaTime);
-        Walk(walkInput * moveSpeed * Time.deltaTime);
-        UpdateAnimation(!Mathf.Approximately(walkInput, 0f));
+        if (isWalking && (HasArrived() || IsBlocked())) Stop();
+    }
+
+    #endregion
+
+    #region Public API
+
+    /// <summary>
+    /// Walks to the closest reachable point and marks it on the ground.
+    /// </summary>
+    public void WalkTo(Vector3 point)
+    {
+        if (!NavMesh.SamplePosition(point, out NavMeshHit hit, MaxSnapDistanceMeters, NavMesh.AllAreas)) return;
+
+        lastProgressPosition = transform.position;
+        secondsWithoutProgress = 0f;
+        agent.SetDestination(hit.position);
+        marker.Show(hit.position);
+        SetWalking(true);
+        OnDestinationChosen?.Invoke();
     }
 
     #endregion
 
     #region Private Methods
 
-    private void Walk(float distanceMeters)
+    private bool TryGetClickedGround(out Vector3 point)
     {
-        Vector3 destination = transform.position + transform.forward * distanceMeters;
-        destination.x = Mathf.Clamp(destination.x, -walkAreaHalfSizeMeters.x, walkAreaHalfSizeMeters.x);
-        destination.y = 0f;
-        destination.z = Mathf.Clamp(destination.z, -walkAreaHalfSizeMeters.y, walkAreaHalfSizeMeters.y);
-        controller.Move(destination - transform.position);
+        point = default;
+        Ray ray = viewCamera.ScreenPointToRay(Input.mousePosition);
+        if (Physics.Raycast(ray, out RaycastHit hit) && hit.collider.TryGetComponent(out InfoSign _)) return false;
+        if (!new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float distance)) return false;
+
+        point = ray.GetPoint(distance);
+        return true;
     }
 
-    private void UpdateAnimation(bool shouldWalk)
+    private bool HasArrived()
+    {
+        return !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance;
+    }
+
+    private bool IsBlocked()
+    {
+        secondsWithoutProgress += Time.deltaTime;
+        if (Vector3.Distance(transform.position, lastProgressPosition) > ProgressDistanceMeters)
+        {
+            lastProgressPosition = transform.position;
+            secondsWithoutProgress = 0f;
+        }
+        return secondsWithoutProgress >= GiveUpSeconds;
+    }
+
+    private void Stop()
+    {
+        agent.ResetPath();
+        marker.Hide();
+        SetWalking(false);
+    }
+
+    private void SetWalking(bool shouldWalk)
     {
         if (isWalking == shouldWalk) return;
         isWalking = shouldWalk;

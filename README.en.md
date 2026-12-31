@@ -31,8 +31,8 @@ Three birds that do **exactly the same thing**: they patrol, wait at each point 
 
 ## 🎮 Controls
 
-- **Arrows** or **WASD**: up and down to walk, left and right to turn.
-- **E** next to a sign, or **click** on it: explains the technique of that bird.
+- **Click** or tap on the ground: the girl walks there.
+- **Click** or tap on a sign: explains the technique of that bird.
 
 ## 🧩 How it is made
 
